@@ -1,0 +1,10 @@
+{
+  "port": 5050,
+  "poll_seconds": 15,
+  "disk_path": "/",
+  "disk_warn_percent": 85,
+  "disk_crit_percent": 92,
+  "load_warn": 2.0,
+  "load_crit": 4.0,
+  "dedupe_seconds": 3600
+}

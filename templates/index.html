@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>PulseDesk</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+  <div class="wrap">
+    <header class="top">
+      <div>
+        <div class="brand">PulseDesk</div>
+        <div class="sub">Local helpdesk automation lab</div>
+      </div>
+      <div class="pill">Host: {{ sysinfo.host }}</div>
+    </header>
+
+    <section class="grid">
+      <div class="card">
+        <div class="cardTitle">System</div>
+        <div class="kv"><span>OS</span><span>{{ sysinfo.os }}</span></div>
+        <div class="kv"><span>Python</span><span>{{ sysinfo.python }}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">Health</div>
+        <div class="kv"><span>Disk ({{ sysinfo.disk_path }})</span><span>{{ sysinfo.disk_usage }}</span></div>
+        <div class="kv"><span>CPU load (1m)</span><span>{{ sysinfo.cpu_load_1m }}</span></div>
+      </div>
+
+      <div class="card">
+        <div class="cardTitle">Create Ticket</div>
+        <form class="form" method="post" action="/new">
+          <div class="row">
+            <label>Severity</label>
+            <select name="severity">
+              <option>LOW</option>
+              <option>MEDIUM</option>
+              <option>HIGH</option>
+              <option>CRITICAL</option>
+            </select>
+          </div>
+          <div class="row">
+            <label>Issue</label>
+            <input name="issue" placeholder="Short description" />
+          </div>
+          <button class="btn" type="submit">Create</button>
+        </form>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="cardTitle">Tickets</div>
+      <div class="table">
+        <div class="thead">
+          <div>ID</div><div>Time</div><div>Severity</div><div>Host</div><div>Issue</div><div>Status</div><div></div>
+        </div>
+        {% for t in tickets %}
+        <div class="trow">
+          <div>{{ t.id }}</div>
+          <div>{{ t.created_at }}</div>
+          <div><span class="sev sev-{{ t.severity|lower }}">{{ t.severity }}</span></div>
+          <div>{{ t.host }}</div>
+          <div class="issue">{{ t.issue }}</div>
+          <div>{{ t.status }}</div>
+          <div>
+            {% if t.status == "OPEN" %}
+            <form method="post" action="/close/{{ t.id }}">
+              <button class="btn small" type="submit">Close</button>
+            </form>
+            {% else %}
+            <span class="muted">—</span>
+            {% endif %}
+          </div>
+        </div>
+        {% endfor %}
+        {% if tickets|length == 0 %}
+        <div class="empty">No tickets yet.</div>
+        {% endif %}
+      </div>
+    </section>
+
+    <footer class="foot">
+      <span class="muted">Auto-tickets trigger on high disk usage and high CPU load.</span>
+    </footer>
+  </div>
+</body>
+</html>
